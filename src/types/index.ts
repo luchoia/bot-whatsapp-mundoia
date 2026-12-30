@@ -204,7 +204,7 @@ export interface Conversation {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned';
+export type NotificationType = 'conversation_assigned' | 'bot_order';
 
 export interface Notification {
   id: string;
@@ -302,6 +302,8 @@ export interface WhatsAppConfig {
   user_id: string;
   phone_number_id: string;
   waba_id?: string;
+  /** `zernio`: los dos ids son la cuenta de Zernio. */
+  provider?: 'meta' | 'zernio';
   status: 'connected' | 'disconnected';
   connected_at?: string;
   /**

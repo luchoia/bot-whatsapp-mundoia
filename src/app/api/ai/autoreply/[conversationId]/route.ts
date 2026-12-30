@@ -84,6 +84,9 @@ export async function POST(request: Request, { params }: Params) {
       // a human choosing to re-engage the assistant.
       update.ai_reply_count = 0
       update.ai_handoff_summary = null
+      // El bot de ventas calla 12 horas después de una persona. Esta marca
+      // le dice que ya puede volver.
+      update.bot_resumed_at = new Date().toISOString()
     }
 
     const { error: upErr } = await supabase

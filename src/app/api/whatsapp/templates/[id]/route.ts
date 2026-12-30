@@ -173,6 +173,7 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       const metaPayload = buildMetaTemplatePayload(payload)
       try {
         await editMessageTemplate({
+          wabaId: config.waba_id,
           metaTemplateId: existing.meta_template_id,
           accessToken,
           components: metaPayload.components,

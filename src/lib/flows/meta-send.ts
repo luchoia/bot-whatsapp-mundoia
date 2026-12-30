@@ -184,6 +184,7 @@ export async function engineSendMedia(
         row: {
           content_type: args.kind,
           content_text: args.caption ?? null,
+          media_url: args.link,
           message_id: waMessageId,
           status: 'sent',
         },

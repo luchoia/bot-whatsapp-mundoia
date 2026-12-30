@@ -12,6 +12,7 @@ import {
   requireTemplateAdmin,
 } from '@/lib/whatsapp/template-route-helpers'
 import { getT } from '@/lib/i18n/translate'
+import { esZernio, pedirZernio } from '@/lib/whatsapp/zernio'
 
 const t = getT('Api')
 
@@ -144,11 +145,22 @@ export async function POST() {
     const { wabaId, accessToken } = creds
 
     const metaTemplates: MetaTemplate[] = []
-    let nextUrl:
-      | string
-      | null = `${META_API_BASE}/${wabaId}/message_templates?limit=100&fields=id,name,language,status,category,components,quality_score`
     const PAGE_CAP = 20
     let pageCount = 0
+    const conZernio = esZernio(accessToken)
+    let cursor: string | null = ''
+    while (conZernio && cursor !== null && pageCount < PAGE_CAP) {
+      pageCount++
+      const q = new URLSearchParams({ limit: '100', ...(cursor ? { cursor } : {}) })
+      const pagina: { data: MetaTemplate[]; pagination: { nextCursor: string | null } } =
+        await pedirZernio(accessToken, 'GET', `/channels/whatsapp/${wabaId}/templates?${q}`)
+      metaTemplates.push(...pagina.data)
+      cursor = pagina.pagination.nextCursor
+    }
+
+    let nextUrl: string | null = conZernio
+      ? null
+      : `${META_API_BASE}/${wabaId}/message_templates?limit=100&fields=id,name,language,status,category,components,quality_score`
 
     while (nextUrl && pageCount < PAGE_CAP) {
       pageCount++

@@ -1,0 +1,107 @@
+.pagina {
+  min-height: 100dvh;
+  padding: 56px 24px;
+  background: #fbf3e4;
+  color: #2a1810;
+  color-scheme: light;
+}
+.pagina > * {
+  max-width: 520px;
+  margin-inline: auto;
+}
+.pagina h1 {
+  margin-bottom: 32px;
+  font-size: 44px;
+  letter-spacing: -0.02em;
+}
+.pagina h1 span {
+  color: #d81e5b;
+}
+.pagina form {
+  margin-bottom: 16px;
+}
+.pagina > p {
+  margin-top: 24px;
+  font-size: 14px;
+  color: #6d5546;
+}
+.campo {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid #e6d6bb;
+  border-radius: 18px;
+  background: #fffdf8;
+  color: #2a1810;
+}
+.titulo {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.lista {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #0f7a43;
+}
+.fila {
+  display: flex;
+  gap: 8px;
+}
+.fila input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cdb892;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+}
+.fila button {
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+  height: 44px;
+  border-radius: 12px;
+  background: #d81e5b;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fila button:disabled {
+  background: #eadcc3;
+  color: #6d5546;
+  cursor: default;
+}
+.aviso {
+  font-size: 14px;
+  color: #a3123f;
+}
+.aviso:empty {
+  display: none;
+}
+.campo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  font-size: 14px;
+  color: #6d5546;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.campo :focus-visible {
+  outline: 3px solid #d81e5b66;
+  outline-offset: 2px;
+}
+.gira {
+  animation: gira 0.9s linear infinite;
+}
+@keyframes gira {
+  to {
+    rotate: 1turn;
+  }
+}

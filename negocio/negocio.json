@@ -1,0 +1,35 @@
+{
+  "nombre": "Dulce Antojo",
+  "descripcion": "Tienda de postres hechos en casa.",
+  "ciudad": "San Juan, Puerto Rico",
+  "zona_horaria": "America/Puerto_Rico",
+  "moneda": "USD",
+  "tono": "cálido y directo, de tú",
+  "horario": "Martes a sábado de 9:00 a. m. a 7:00 p. m. Domingo y lunes cerrado.",
+  "entrega": {
+    "texto": "Recoges en la tienda o te lo llevamos a domicilio en San Juan.",
+    "costo": 4
+  },
+  "pagos": "Tarjeta, efectivo o ATH Móvil. Los pasteles enteros se apartan con el 50% por adelantado.",
+  "preguntas": [
+    {
+      "pregunta": "¿Con cuánto tiempo pido un pastel?",
+      "respuesta": "Con dos días de anticipación."
+    },
+    {
+      "pregunta": "¿Hacen postres sin gluten?",
+      "respuesta": "Por ahora no."
+    }
+  ],
+  "pasar_a_humano": [
+    "pide precio de mayoreo o descuento",
+    "es un pedido para una boda, una empresa o un evento"
+  ],
+  "limite_unidades": 24,
+  "seguimiento": {
+    "activo": true,
+    "hora": "10:00",
+    "mensaje": "Hola {nombre}, ayer me preguntaste por {producto}. ¿Te lo aparto hoy?",
+    "plantilla": "seguimiento_cotizacion"
+  }
+}

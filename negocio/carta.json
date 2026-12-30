@@ -1,0 +1,112 @@
+[
+  {
+    "id": "tres-leches",
+    "nombre": "Tres leches",
+    "descripcion": "Porción de bizcocho bañado en tres leches, con merengue y canela.",
+    "ingredientes": [
+      "harina",
+      "huevo",
+      "leche",
+      "leche condensada",
+      "leche evaporada",
+      "azúcar",
+      "canela"
+    ],
+    "precio": 4.5,
+    "categoria": "Porciones",
+    "foto": "tres-leches.jpg",
+    "disponible": true,
+    "quedan": 8
+  },
+  {
+    "id": "brownie",
+    "nombre": "Brownie",
+    "descripcion": "Cuadro de chocolate con nueces encima.",
+    "ingredientes": [
+      "cacao",
+      "chocolate",
+      "harina",
+      "huevo",
+      "mantequilla",
+      "azúcar",
+      "nuez"
+    ],
+    "precio": 3.5,
+    "categoria": "Porciones",
+    "foto": "brownie.jpg",
+    "disponible": true,
+    "quedan": 12
+  },
+  {
+    "id": "cupcake",
+    "nombre": "Cupcake de vainilla",
+    "descripcion": "Cupcake con crema rosada.",
+    "ingredientes": [
+      "harina",
+      "huevo",
+      "mantequilla",
+      "leche",
+      "azúcar",
+      "vainilla"
+    ],
+    "precio": 3,
+    "categoria": "Porciones",
+    "foto": "cupcake.jpg",
+    "disponible": true,
+    "quedan": 20
+  },
+  {
+    "id": "cheesecake-mango",
+    "nombre": "Cheesecake de mango",
+    "descripcion": "Porción de cheesecake con mango fresco y base de galleta.",
+    "ingredientes": [
+      "queso crema",
+      "huevo",
+      "azúcar",
+      "galleta",
+      "mantequilla",
+      "mango"
+    ],
+    "precio": 5.5,
+    "categoria": "Porciones",
+    "foto": "cheesecake-mango.jpg",
+    "disponible": true,
+    "quedan": 0
+  },
+  {
+    "id": "pastel-chocolate",
+    "nombre": "Pastel de chocolate",
+    "descripcion": "Pastel entero para 8 personas, cubierto de chocolate.",
+    "ingredientes": [
+      "cacao",
+      "chocolate",
+      "harina",
+      "huevo",
+      "crema de leche",
+      "azúcar"
+    ],
+    "precio": 32,
+    "categoria": "Pasteles enteros",
+    "foto": "pastel-chocolate.jpg",
+    "disponible": true,
+    "quedan": 2
+  },
+  {
+    "id": "pastel-fresas",
+    "nombre": "Pastel de fresas",
+    "descripcion": "Pastel entero para 8 personas. Dos capas con crema batida y fresas.",
+    "ingredientes": [
+      "harina",
+      "huevo",
+      "leche",
+      "crema batida",
+      "azúcar",
+      "fresas"
+    ],
+    "precio": 36,
+    "categoria": "Pasteles enteros",
+    "foto": "pastel-fresas.jpg",
+    "disponible": true,
+    "quedan": 3
+  }
+]

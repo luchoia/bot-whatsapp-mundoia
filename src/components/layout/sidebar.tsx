@@ -9,6 +9,7 @@ import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
   Bell,
+  BookOpen,
   Bot,
   Crown,
   GitBranch,
@@ -18,6 +19,7 @@ import {
   Radio,
   Settings,
   Shield,
+  Smartphone,
   User,
   UserCog,
   Users,
@@ -95,10 +97,12 @@ const navItems: NavItem[] = [
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
+  { href: "/carta", labelKey: "menu", icon: BookOpen },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio },
   { href: "/automations", labelKey: "automations", icon: Zap },
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
   { href: "/agents", labelKey: "aiAgents", icon: Bot },
+  { href: "/simulador", labelKey: "simulator", icon: Smartphone },
 ];
 
 const bottomNavItems = [

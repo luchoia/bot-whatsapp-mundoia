@@ -15,6 +15,7 @@ import { getT } from '@/lib/i18n/translate'
 import { resolveMetaMediaLink } from '@/lib/storage/media-access'
 import { isMediaHeaderKind } from './media-header-types'
 import { isMetaMediaId, parseMetaMediaUrl } from './meta-media-url'
+import { ZernioError, enviarPorZernio, esZernio, listarNumeros, pedirZernio } from './zernio'
 
 const ti = getT('Validation.interactive')
 
@@ -115,6 +116,20 @@ async function readMetaError(response: Response, fallback: string): Promise<Meta
   })
 }
 
+/**
+ * Ejecuta una llamada a Zernio y convierte su error en `MetaApiError`, para
+ * que cada llamador siga leyendo un solo tipo de error.
+ */
+async function conZernio<T>(llamada: () => Promise<T>): Promise<T> {
+  try {
+    return await llamada()
+  } catch (err) {
+    if (!(err instanceof ZernioError)) throw err
+    const { message, code, metaCode, httpStatus, details } = err.info
+    throw new MetaApiError(message, { code: metaCode, type: code, httpStatus, details })
+  }
+}
+
 async function throwMetaError(response: Response, fallback: string): Promise<never> {
   throw await readMetaError(response, fallback)
 }
@@ -136,6 +151,12 @@ export async function verifyPhoneNumber(
   args: VerifyPhoneNumberArgs
 ): Promise<MetaPhoneInfo> {
   const { phoneNumberId, accessToken } = args
+  if (esZernio(accessToken)) {
+    const numeros = await conZernio(() => listarNumeros(accessToken))
+    const n = numeros.find((x) => x.id === phoneNumberId)
+    if (!n) throw new MetaApiError('Ese número ya no está conectado en Zernio', { httpStatus: 404 })
+    return { id: n.id, display_phone_number: n.numero, verified_name: n.nombre }
+  }
   const url = `${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,verified_name,quality_rating`
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -197,6 +218,10 @@ export async function getPhoneNumberHealth(
   args: VerifyPhoneNumberArgs
 ): Promise<MetaPhoneHealth> {
   const { phoneNumberId, accessToken } = args
+  if (esZernio(accessToken)) {
+    const { id, display_phone_number } = await verifyPhoneNumber(args)
+    return { id, display_phone_number }
+  }
   const headers = { Authorization: `Bearer ${accessToken}` }
   const [response, limitResponse] = await Promise.all([
     fetch(`${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,quality_rating`, { headers }),
@@ -394,6 +419,8 @@ export async function getSubscribedApps(
   args: GetSubscribedAppsArgs
 ): Promise<SubscribedApp[]> {
   const { wabaId, accessToken } = args
+  // En Zernio la entrada llega por su webhook, no por una app de Meta.
+  if (esZernio(accessToken)) return [{ whatsapp_business_api_data: { id: process.env.META_APP_ID } }]
   const url = `${META_API_BASE}/${wabaId}/subscribed_apps`
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -433,6 +460,9 @@ async function postToMessagesEndpoint(
   accessToken: string,
   body: Record<string, unknown>,
 ): Promise<Response> {
+  if (esZernio(accessToken)) {
+    return Response.json(await conZernio(() => enviarPorZernio(phoneNumberId, accessToken, body)))
+  }
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
   const response = await fetch(url, {
     method: 'POST',
@@ -777,6 +807,17 @@ export async function submitMessageTemplate(
   args: SubmitMessageTemplateArgs
 ): Promise<SubmitMessageTemplateResult> {
   const { wabaId, accessToken, payload } = args
+  if (esZernio(accessToken)) {
+    const r = await conZernio(() =>
+      pedirZernio<SubmitMessageTemplateResult>(
+        accessToken,
+        'POST',
+        `/channels/whatsapp/${wabaId}/templates`,
+        payload,
+      ),
+    )
+    return { id: r.id, status: r.status, category: r.category }
+  }
   const url = `${META_API_BASE}/${wabaId}/message_templates`
   const response = await fetch(url, {
     method: 'POST',
@@ -801,6 +842,8 @@ export async function submitMessageTemplate(
 }
 
 export interface EditMessageTemplateArgs {
+  /** Solo lo usa Zernio (id de la cuenta). */
+  wabaId?: string
   /** Meta's template id (stored locally as `meta_template_id`). */
   metaTemplateId: string
   accessToken: string
@@ -827,7 +870,18 @@ export interface EditMessageTemplateResult {
 export async function editMessageTemplate(
   args: EditMessageTemplateArgs
 ): Promise<EditMessageTemplateResult> {
-  const { metaTemplateId, accessToken, components, category } = args
+  const { wabaId, metaTemplateId, accessToken, components, category } = args
+  if (esZernio(accessToken)) {
+    await conZernio(() =>
+      pedirZernio(
+        accessToken,
+        'PATCH',
+        `/channels/whatsapp/${wabaId}/templates/${metaTemplateId}`,
+        { components },
+      ),
+    )
+    return { success: true }
+  }
   const body: Record<string, unknown> = { components }
   if (category) body.category = category
   const response = await fetch(`${META_API_BASE}/${metaTemplateId}`, {
@@ -866,6 +920,21 @@ export async function deleteMessageTemplate(
   args: DeleteMessageTemplateArgs
 ): Promise<void> {
   const { wabaId, accessToken, name, metaTemplateId } = args
+  if (esZernio(accessToken)) {
+    if (!metaTemplateId) return
+    try {
+      await pedirZernio(
+        accessToken,
+        'DELETE',
+        `/channels/whatsapp/${wabaId}/templates/${metaTemplateId}`,
+      )
+    } catch (err) {
+      if (!(err instanceof ZernioError && err.info.httpStatus === 404)) {
+        await conZernio(() => Promise.reject(err))
+      }
+    }
+    return
+  }
   const params = new URLSearchParams({ name })
   if (metaTemplateId) params.set('hsm_id', metaTemplateId)
   const url = `${META_API_BASE}/${wabaId}/message_templates?${params.toString()}`
