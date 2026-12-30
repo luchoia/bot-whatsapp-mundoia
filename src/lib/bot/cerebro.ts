@@ -256,7 +256,7 @@ export function revisar(b: Borrador, n: Negocio, carta: Producto[]): Revision {
   const mensaje = b.mensaje
     .replace(/\[\[\s*([a-z]+)\s*(?::\s*([a-z0-9-]+)\s*)?(?::\s*(\d+)\s*)?\]\]/gi, (marca, tipo: string, id, cant) => {
       const t = tipo.toLowerCase()
-      if (t === 'precio' && porId.has(id)) {
+      if (t === 'precio' && porId.has(id) && Number(cant ?? 1) > 0) {
         usoPrecio = true
         return precio(porId.get(id)!.precio * Number(cant ?? 1))
       }
@@ -321,6 +321,9 @@ function comoBorrador(dato: unknown): Borrador | null {
   return valido ? d : null
 }
 
+/** Texto que viene del cliente: no puede abrir ni cerrar `<sistema>`. */
+const sinEtiquetas = (s: string) => s.replace(/</g, '‹').replace(/>/g, '›')
+
 export async function pensar(args: {
   negocio: Negocio
   carta: Producto[]
@@ -345,14 +348,14 @@ export async function pensar(args: {
           : {
               role: 'user',
               content: [
-                { type: 'text', text: t.texto.replace(/<\/?sistema>/gi, '') || 'El cliente mandó una foto.' },
+                { type: 'text', text: sinEtiquetas(t.texto) || 'El cliente mandó una foto.' },
                 ...(t.fotos ?? []).map((url) => ({ type: 'image_url' as const, image_url: { url } })),
               ],
             },
     ),
     {
       role: 'user',
-      content: `<sistema>Ahora es ${hora}. Ficha actual: ${JSON.stringify(ficha)}. Contesta el último mensaje del cliente.</sistema>`,
+      content: `<sistema>Ahora es ${hora}. Ficha actual: ${sinEtiquetas(JSON.stringify(ficha))}. Contesta el último mensaje del cliente.</sistema>`,
     },
   ]
 
@@ -370,7 +373,7 @@ export async function pensar(args: {
     const errores = ultima?.errores.join('\n') ?? 'La respuesta no cumple el formato.'
     mensajes.push(
       { role: 'assistant', content: r.texto || '(vacío)' },
-      { role: 'user', content: `<sistema>Tu respuesta no salió. Corrige y contesta de nuevo:\n${errores}</sistema>` },
+      { role: 'user', content: `<sistema>Tu respuesta no salió. Corrige y contesta de nuevo:\n${sinEtiquetas(errores)}</sistema>` },
     )
   }
 

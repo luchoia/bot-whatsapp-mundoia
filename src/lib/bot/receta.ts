@@ -1,4 +1,4 @@
-import { seVende, type Negocio, type Producto } from './negocio'
+import { seVende, type Negocio, type Producto } from './negocio.ts'
 
 /** Las seis piezas, en el orden del video. */
 export const PIEZAS = [

@@ -1,17 +1,17 @@
 {
-  "name": "wacrm",
-  "version": "0.8.2",
+  "name": "bot-whatsapp-mundoia",
+  "version": "1.0.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "Bot de ventas para WhatsApp con seis piezas: modelo, base de conocimiento, visión, seguimiento, pase a humano y CRM. Basado en wacrm.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "Lucho Code",
+  "homepage": "https://github.com/luchoia/bot-whatsapp-mundoia",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
+    "url": "git+https://github.com/luchoia/bot-whatsapp-mundoia.git"
   },
   "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
+    "url": "https://github.com/luchoia/bot-whatsapp-mundoia/issues"
   },
   "keywords": [
     "crm",
@@ -29,7 +29,7 @@
   },
   "packageManager": "npm@10.9.9",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -38,7 +38,10 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "secrets:reencrypt": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/reencrypt-secrets.mts"
+    "secrets:reencrypt": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/reencrypt-secrets.mts",
+    "revisar": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/revisar.mts",
+    "probar": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/probar.mts",
+    "publicar": "node scripts/require-node.mjs && node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/publicar.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -95,5 +98,8 @@
     "undici": "^7.29.1",
     "source-map-js": "^1.2.2",
     "cross-spawn": "^7.1.2"
-  }
+  },
+  "contributors": [
+    "Arnas Donauskas (wacrm, https://github.com/ArnasDon/wacrm)"
+  ]
 }

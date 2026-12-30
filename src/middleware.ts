@@ -1,13 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { esHostLocal } from '@/lib/bot/host-local'
+import { esHostLocal, modoPrueba } from '@/lib/bot/host-local'
 
 /** Lo que funciona sin Supabase. */
 const RUTAS_DE_PRUEBA = ['/simulador', '/llaves', '/guia', '/api/simulador', '/api/llaves', '/api/negocio']
 
-function modoPrueba(request: NextRequest) {
+function responderPrueba(request: NextRequest) {
   const { pathname } = request.nextUrl
-  if (!esHostLocal(request.headers.get('host'))) {
+  if (!modoPrueba() || !esHostLocal(request.headers.get('host'))) {
     return new NextResponse('Falta conectar Supabase. Corre: npm run publicar', { status: 503 })
   }
   if (RUTAS_DE_PRUEBA.some((r) => pathname === r || pathname.startsWith(`${r}/`))) return NextResponse.next()
@@ -16,7 +16,7 @@ function modoPrueba(request: NextRequest) {
 }
 
 export async function middleware(request: NextRequest) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return modoPrueba(request)
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return responderPrueba(request)
 
   let supabaseResponse = NextResponse.next({ request })
 

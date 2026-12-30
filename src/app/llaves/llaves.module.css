@@ -17,7 +17,8 @@
 .pagina h1 span {
   color: #d81e5b;
 }
-.pagina form {
+.pagina form,
+.pagina section {
   margin-bottom: 16px;
 }
 .pagina > p {
@@ -49,6 +50,11 @@
 .fila {
   display: flex;
   gap: 8px;
+}
+.dato {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
 }
 .fila input {
   min-width: 0;

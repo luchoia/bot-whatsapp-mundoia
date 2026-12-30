@@ -4,8 +4,7 @@ import {
   normalizeOpenAiCompatibleBaseUrl,
 } from '@/lib/ai/providers/openai-compatible'
 
-export const URL_OPENROUTER = 'https://openrouter.ai/api/v1'
-export const MODELO_BASE = 'anthropic/claude-haiku-5.5'
+export { MODELO_BASE, URL_OPENROUTER } from './negocio'
 
 export interface ConexionIA {
   url: string

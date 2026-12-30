@@ -1,5 +1,8 @@
 // Datos del negocio. Sin imports: lo usan la app y los scripts de `scripts/`.
 
+export const URL_OPENROUTER = 'https://openrouter.ai/api/v1'
+export const MODELO_BASE = 'anthropic/claude-haiku-5.5'
+
 export interface Negocio {
   nombre: string
   descripcion: string

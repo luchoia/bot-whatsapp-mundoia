@@ -1,11 +1,11 @@
 import 'server-only'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { parseEnv } from 'node:util'
 import { leerCarta, leerNegocio, type Negocio, type Producto } from './negocio'
 import { MODELO_BASE, URL_OPENROUTER, type ConexionIA } from './modelo'
 
-/** Sin Supabase, la app corre en modo prueba: solo el simulador. */
-export const modoPrueba = () => !process.env.NEXT_PUBLIC_SUPABASE_URL
+export { modoPrueba } from './host-local'
 
 const CARPETA = path.join(process.cwd(), 'negocio')
 
@@ -40,4 +40,11 @@ export function iaLocal(): ConexionIA | null {
     url: process.env.BOT_URL_MODELO || URL_OPENROUTER,
     modelo: process.env.BOT_MODELO || MODELO_BASE,
   }
+}
+
+/** Dónde entrar al CRM. Lo escribe `npm run publicar`; aquí solo se muestra. */
+export async function leerAcceso() {
+  const d = parseEnv(await readFile(path.join(process.cwd(), '.env.publicado'), 'utf8').catch(() => ''))
+  if (!d.NEXT_PUBLIC_SITE_URL || !d.CORREO_DUENO || !d.CLAVE_DUENO) return null
+  return { sitio: d.NEXT_PUBLIC_SITE_URL, correo: d.CORREO_DUENO, clave: d.CLAVE_DUENO }
 }
