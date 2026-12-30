@@ -35,7 +35,8 @@ El modelo no escribe precios: el código los pone desde tu carta.
 Probarlo en el simulador cuesta el saldo que gastes en OpenRouter: cerca de $1
 por 1,500 respuestas.
 
-Conectado a un negocio: Vercel Pro, $20 al mes. Supabase tiene plan gratis, que se
+Conectado a un negocio: Vercel tiene plan gratis (Hobby), que sus términos limitan a
+uso no comercial. Supabase tiene plan gratis, que se
 pausa tras una semana sin uso, y Pro por $25 al mes. Zernio es gratis hasta 2
 cuentas y 10,000 mensajes al mes. Meta da 1,000 respuestas gratis al mes y cobra
 las plantillas según el país.

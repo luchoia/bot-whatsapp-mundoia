@@ -120,12 +120,12 @@ Díselo antes de crear cuentas. Precios en dólares, revisados el 29 de diciembr
 | Servicio | Para qué | Costo |
 |---|---|---|
 | Supabase | Guarda clientes, chats y carta | Gratis. Se pausa tras una semana sin actividad. Pro: $25/mes |
-| Vercel | Mantiene el bot encendido | Gratis solo para uso personal. Para un negocio, sus términos piden Pro: $20/mes |
+| Vercel | Mantiene el bot encendido | Gratis con el plan Hobby. Sus términos lo limitan a uso no comercial |
 | Zernio | Conecta WhatsApp por la API oficial | Gratis: 2 cuentas y 10,000 mensajes al mes |
 | Meta | Mensajes de WhatsApp | Primeras 1,000 respuestas del mes gratis. Las plantillas se pagan según el país |
 | OpenRouter | El modelo que lee y contesta | Cerca de $1 por 1,500 respuestas |
 
-Si es para un negocio, recomienda Vercel Pro. No decidas por la persona.
+Empieza con el plan gratis de Vercel. Si la persona pregunta por los límites, enséñale https://vercel.com/pricing.
 
 ## Paso 6 de 10 · Publica el CRM
 
