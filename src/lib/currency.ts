@@ -51,9 +51,8 @@ export const CURRENCIES: CurrencyOption[] = [
 ];
 
 /**
- * Format a deal value as a currency string. Whole-number output
- * (no minor units) — deal values are tracked to the dollar across
- * the app. `currency` defaults to USD so callers with nothing better
+ * Format a deal value as a currency string. Cents show only when the
+ * value has them ("$36", "$4.50"). `currency` defaults to USD so callers with nothing better
  * stay safe, but pass the account/deal currency wherever known.
  *
  * Total by design: `Intl.NumberFormat` throws a RangeError on a
@@ -73,14 +72,14 @@ export function formatCurrency(
     return new Intl.NumberFormat(APP_FORMAT_LOCALE, {
       style: "currency",
       currency: code,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
     }).format(amount);
   } catch {
     // Invalid ISO code — show the raw code + grouped number so the
     // value is still legible instead of throwing.
     return `${code} ${new Intl.NumberFormat(APP_FORMAT_LOCALE, {
-      maximumFractionDigits: 0,
+      maximumFractionDigits: 2,
     }).format(amount)}`;
   }
 }

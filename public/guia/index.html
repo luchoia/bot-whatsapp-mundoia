@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu bot de WhatsApp, paso a paso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--crema:#fbf3e4;--papel:#fffdf8;--linea:#e6d6bb;--choco:#2a1810;--cafe:#6d5546;--fresa:#d81e5b;--verde:#0f7a43;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--crema);color:var(--choco);font:500 18px/1.55 Urbanist,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+img{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid var(--fresa);outline-offset:3px;border-radius:6px}
+.ancho{width:min(1080px,100% - 40px);margin-inline:auto}
+h1,h2,h3{font-weight:900;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(44px,8vw,88px)}
+h1 b,h2 b{color:var(--fresa);font-weight:900}
+h2{font-size:clamp(32px,5vw,52px)}
+h3{font-size:clamp(24px,3vw,32px)}
+header{padding:clamp(48px,9vw,104px) 0 40px}
+header p{max-width:34ch;margin:20px 0 32px;font-size:clamp(20px,2.4vw,25px);line-height:1.35}
+
+.copiar{display:flex;gap:12px;align-items:stretch;padding:10px;background:var(--choco);border-radius:20px;color:var(--crema)}
+.copiar code{flex:1;min-width:0;padding:14px 14px;font:500 16px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+button{font:inherit;cursor:pointer}
+.copiar button{flex:none;min-width:112px;border:0;border-radius:12px;background:var(--fresa);color:#fff;font-weight:700}
+.portada{margin-top:40px;border:1px solid var(--linea);border-radius:20px}
+nav{position:sticky;top:0;z-index:2;background:var(--crema);border-bottom:1px solid var(--linea)}
+nav .ancho{display:flex;align-items:center;gap:18px;height:60px}
+nav ol{display:flex;gap:6px;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+nav a{display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--linea);border-radius:50%;font-weight:700;font-size:16px;text-decoration:none}
+nav a.lista{background:var(--verde);border-color:var(--verde);color:#fff}
+nav strong{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.parte{padding:88px 0 8px}
+.paso{padding:56px 0;border-bottom:1px solid var(--linea)}
+.paso>div:first-child{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:start}
+.num{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--choco);color:var(--crema);font-weight:900;font-size:24px}
+.texto{max-width:62ch;display:grid;gap:14px}
+.texto ol,.texto ul{padding-left:1.25em;display:grid;gap:8px}
+.texto h3{padding-top:9px}
+.dile{justify-self:start;padding:12px 18px;border-radius:6px 20px 20px 20px;background:#d9fdd3}
+.fotos{display:grid;gap:20px;margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:start}
+.fotos.dos{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.fotos.una{grid-template-columns:1fr}
+.fotos.chica{grid-template-columns:minmax(0,640px)}
+figure a{display:block;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff}
+figcaption{margin-top:10px;font-size:16px;line-height:1.4;color:var(--cafe)}
+.listo{display:flex;gap:14px;align-items:center;margin-top:32px;padding:16px 20px;border:2px solid var(--linea);border-radius:16px;background:var(--papel);font-weight:600;cursor:pointer}
+.listo:has(:checked){border-color:var(--verde)}
+input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--verde)}
+
+.tabla{overflow-x:auto;margin-top:24px}
+table{width:100%;min-width:560px;border-collapse:collapse}
+th,td{padding:14px 16px 14px 0;border-bottom:1px solid var(--linea);text-align:left;vertical-align:top}
+th{font-size:16px;color:var(--cafe)}
+td:first-child{font-weight:700;white-space:nowrap}
+.nota{margin-top:20px;max-width:66ch;color:var(--cafe);font-size:16px}
+
+#revisa{margin-top:88px;padding:72px 0;background:var(--papel);border-block:1px solid var(--linea)}
+.piezas{display:grid;gap:36px 48px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:36px}
+.piezas h3{font-size:24px;margin-bottom:12px}
+.piezas label{display:flex;gap:12px;padding:7px 0;line-height:1.4;cursor:pointer}
+.boton{margin-top:36px;padding:14px 24px;border:2px solid var(--choco);border-radius:14px;background:none;color:inherit;font-weight:700}
+.fallas{padding:72px 0}
+details{border-bottom:1px solid var(--linea)}
+summary{padding:18px 0;font-weight:700;font-size:20px;cursor:pointer}
+details p{padding:0 0 20px;max-width:66ch}
+footer{padding:0 0 72px;color:var(--cafe);font-size:16px}
+footer p{max-width:70ch}
+
+@media (max-width:640px){
+  .copiar{flex-direction:column}.copiar button{min-height:52px}
+  .paso>div:first-child{grid-template-columns:1fr;gap:12px}
+  .texto h3{padding-top:0}
+  .fotos:not(.una,.dos,.chica){grid-template-columns:1fr 1fr;gap:14px}
+  .fotos.dos{grid-template-columns:1fr}
+  table{min-width:0}th:nth-child(2),td:nth-child(2){display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  body>*:not(#revisa){display:none}
+  #revisa{margin:0;padding:0;border:0;background:none}.boton{display:none}
+  .piezas{grid-template-columns:1fr 1fr;gap:20px 32px}body{font-size:13px;background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="ancho">
+  <h1>Tu bot de WhatsApp<b>.</b></h1>
+  <p>Copia esta línea y pégala en Claude Code. Él hace la parte técnica y te lleva de la mano.</p>
+  <div class="copiar">
+    <code id="linea">Descarga https://github.com/luchoia/bot-whatsapp-mundoia en una carpeta llamada bot-whatsapp, lee INSTALAR.md completo y guíame paso a paso hasta que mi bot conteste en mi WhatsApp.</code>
+    <button type="button" id="copiar">Copiar</button>
+  </div>
+  <img class="portada" width="1500" height="1008" src="img/bot-sim-6.jpg" alt="Simulador: un iPhone con el chat del bot, las seis piezas marcadas y la ficha de Ana con su pedido">
+</header>
+
+<nav aria-label="Pasos"><div class="ancho"><ol id="indice"></ol><strong id="cuenta" role="status">0 de 10</strong></div></nav>
+
+<main class="ancho">
+
+<div class="parte"><h2>Parte 1: pruébalo<b>.</b></h2></div>
+
+<section class="paso" id="p1"><div><span class="num">1</span><div class="texto">
+  <h3>Pega la línea en Claude Code</h3>
+  <p>Necesitas Claude Code con un plan de pago de Claude. Abre una carpeta vacía y pega la línea de arriba.</p>
+  <p>Claude descarga el bot, instala lo que falta y abre esta guía. Si tu computadora no tiene Node.js, te ayuda a instalarlo.</p>
+</div></div>
+<label class="listo"><input type="checkbox"> Claude dice que la instalación terminó</label></section>
+
+<section class="paso" id="p2"><div><span class="num">2</span><div class="texto">
+  <h3>Dale un cerebro</h3>
+  <ol>
+    <li>Crea una cuenta en <a href="https://openrouter.ai" target="_blank" rel="noreferrer">openrouter.ai</a> y agrega saldo. Con $5 alcanza para empezar.</li>
+    <li>Crea una llave en <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">API Keys</a>. Ponle un límite de crédito.</li>
+    <li>Pégala en <a href="http://localhost:3000/llaves" target="_blank" rel="noreferrer">localhost:3000/llaves</a>.</li>
+  </ol>
+  <p><strong>Nunca pegues una llave en el chat.</strong> Es como la clave de una tarjeta: quien la tiene, gasta tu saldo.</p>
+</div></div>
+<div class="fotos">
+  <figure><a href="img/openrouter-crear-key.jpg" target="_blank"><img loading="lazy" width="540" height="640" src="img/openrouter-crear-key.jpg" alt="OpenRouter: formulario para crear una llave, con nombre y fecha de vencimiento"></a><figcaption>En OpenRouter, toca New key y ponle un nombre.</figcaption></figure>
+  <figure><a href="img/openrouter-nueva-key.jpg" target="_blank"><img loading="lazy" width="540" height="490" src="img/openrouter-nueva-key.jpg" alt="OpenRouter muestra la llave nueva una sola vez. Está borrosa en la captura"></a><figcaption>Cópiala. Solo la ves una vez.</figcaption></figure>
+  <figure><a href="img/bot-llave-openrouter.jpg" target="_blank"><img loading="lazy" width="780" height="228" src="img/bot-llave-openrouter.jpg" alt="Página Tus llaves del bot, con la llave de OpenRouter guardada"></a><figcaption>Pégala aquí. Se queda en tu computadora.</figcaption></figure>
+</div>
+<label class="listo"><input type="checkbox"> El simulador me contesta un «hola»</label></section>
+
+<section class="paso" id="p3"><div><span class="num">3</span><div class="texto">
+  <h3>Mándale una foto de tu carta</h3>
+  <p>Arrastra la foto de tu menú o tu lista de precios al chat de Claude Code. Claude la lee y arma tu carta.</p>
+  <p class="dile">Esta es mi carta. Pásala al bot.</p>
+  <p>Claude te enseña una tabla con cada precio. <strong>Revísala línea por línea.</strong> Después dale las fotos de tus productos.</p>
+</div></div>
+<label class="listo"><input type="checkbox"> Revisé todos los precios</label></section>
+
+<section class="paso" id="p4"><div><span class="num">4</span><div class="texto">
+  <h3>Cuéntale de tu negocio</h3>
+  <p>Claude te hace nueve preguntas cortas. Ten a mano:</p>
+  <ul>
+    <li>Tu horario y cómo entregas</li>
+    <li>Cómo te pagan, sin números de cuenta</li>
+    <li>Las tres preguntas que más te hacen</li>
+    <li>Qué pedidos quieres atender tú</li>
+  </ul>
+</div></div>
+<label class="listo"><input type="checkbox"> El bot sabe mi horario, mis entregas y mis reglas</label></section>
+
+<section class="paso" id="p5"><div><span class="num">5</span><div class="texto">
+  <h3>Escríbele como un cliente</h3>
+  <p>Abre <a href="http://localhost:3000/simulador" target="_blank" rel="noreferrer">localhost:3000/simulador</a> y toca <strong>Probar</strong> en cada pieza. La receta pasa de 0 de 6 a 6 de 6.</p>
+  <p>Después hazlo fallar. Escribe mal, pide algo que no vendes, pídele un descuento.</p>
+</div></div>
+<div class="fotos dos">
+  <figure><a href="img/bot-sim-0.jpg" target="_blank"><img loading="lazy" width="1500" height="1008" src="img/bot-sim-0.jpg" alt="Simulador recién abierto: un iPhone con el chat vacío y la receta en cero de seis"></a><figcaption>Así empieza: cero de seis.</figcaption></figure>
+  <figure><a href="img/bot-sim-foto.jpg" target="_blank"><img loading="lazy" width="1500" height="1008" src="img/bot-sim-foto.jpg" alt="Simulador: el cliente manda la foto de un pastel y el bot contesta con el pastel de fresas y su precio"></a><figcaption>Le mandas una foto y busca el más parecido de tu carta.</figcaption></figure>
+</div>
+<label class="listo"><input type="checkbox"> Veo 6 de 6 y contesta como mi negocio</label></section>
+
+<div class="parte" id="costos"><h2>Parte 2: conéctalo<b>.</b></h2>
+<div class="tabla"><table>
+  <thead><tr><th>Servicio</th><th>Para qué</th><th>Cuánto cuesta</th></tr></thead>
+  <tbody>
+    <tr><td>Supabase</td><td>Guarda clientes, chats y carta</td><td>Gratis. Se pausa tras una semana sin uso. Pro: $25 al mes</td></tr>
+    <tr><td>Vercel</td><td>Mantiene el bot encendido</td><td>Pro: $20 al mes. El plan gratis es solo para uso personal</td></tr>
+    <tr><td>Zernio</td><td>Conecta WhatsApp por la API oficial</td><td>Gratis: 2 cuentas y 10,000 mensajes al mes</td></tr>
+    <tr><td>Meta</td><td>Los mensajes de WhatsApp</td><td>1,000 respuestas gratis al mes. Las plantillas se pagan según el país</td></tr>
+    <tr><td>OpenRouter</td><td>El modelo que lee y contesta</td><td>Cerca de $1 por 1,500 respuestas</td></tr>
+  </tbody>
+</table></div>
+<p class="nota">Precios en dólares, revisados el 29 de diciembre de 2026. Cambian: confírmalos en la página de cada servicio.</p></div>
+
+<section class="paso" id="p6"><div><span class="num">6</span><div class="texto">
+  <h3>Publica tu CRM</h3>
+  <p class="dile">Conéctalo a mi WhatsApp.</p>
+  <ol>
+    <li>Crea una cuenta en <a href="https://supabase.com" target="_blank" rel="noreferrer">Supabase</a> y otra en <a href="https://vercel.com" target="_blank" rel="noreferrer">Vercel</a>.</li>
+    <li>Crea un token en <a href="https://supabase.com/dashboard/account/tokens" target="_blank" rel="noreferrer">Supabase</a> y otro en <a href="https://vercel.com/account/settings/tokens" target="_blank" rel="noreferrer">Vercel</a>. Pégalos en <a href="http://localhost:3000/llaves" target="_blank" rel="noreferrer">localhost:3000/llaves</a>.</li>
+    <li>Dile a Claude con qué correo quieres entrar.</li>
+  </ol>
+  <p>Claude crea todo lo demás. Si se corta, sigue desde donde quedó. Tu dirección, tu correo y tu contraseña salen en la página de las llaves.</p>
+</div></div>
+<div class="fotos dos">
+  <figure><a href="img/bot-acceso.jpg" target="_blank"><img loading="lazy" width="780" height="390" src="img/bot-acceso.jpg" alt="Tu CRM: correo y contraseña con botones para copiar, y la dirección del sitio"></a><figcaption>Copia tu acceso. Cambia la contraseña al entrar.</figcaption></figure>
+  <figure><a href="img/bot-carta.jpg" target="_blank"><img loading="lazy" width="1500" height="938" src="img/bot-carta.jpg" alt="CRM, página Carta: seis postres con su foto, precio, cuántos quedan hoy y un interruptor para venderlos"></a><figcaption>En Carta cambias precios y cuántos quedan hoy.</figcaption></figure>
+</div>
+<label class="listo"><input type="checkbox"> Entré a mi CRM y veo mis productos en Carta</label></section>
+
+<section class="paso" id="p7"><div><span class="num">7</span><div class="texto">
+  <h3>Ensaya con el número de prueba</h3>
+  <ol>
+    <li>Crea una cuenta en <a href="https://zernio.com/signup" target="_blank" rel="noreferrer">zernio.com</a> y una llave en <a href="https://zernio.com/dashboard/api-keys" target="_blank" rel="noreferrer">API Keys</a>.</li>
+    <li>En tu CRM, abre <strong>Configuración → WhatsApp</strong>. Pega la llave y toca <strong>Ver mis números</strong>.</li>
+    <li>En <strong>Número de prueba de Zernio</strong>, escribe tu WhatsApp y toca <strong>Conectar</strong>.</li>
+    <li>Contesta el mensaje que te manda Zernio. Después escríbele a tu bot.</li>
+  </ol>
+  <p>Es gratis y no toca tu número. Tiene un límite de 50 mensajes al día.</p>
+</div></div>
+<div class="fotos dos">
+  <figure><a href="img/zernio-registro.jpg" target="_blank"><img loading="lazy" width="600" height="440" src="img/zernio-registro.jpg" alt="Zernio, Create an account: entrar con Google, con GitHub o con correo"></a><figcaption>Entra con Google, con GitHub o con tu correo.</figcaption></figure>
+  <figure><a href="img/zernio-api-key.jpg" target="_blank"><img loading="lazy" width="458" height="340" src="img/zernio-api-key.jpg" alt="Zernio, API Keys: panel Create New API Key con el campo del nombre y el botón Create key"></a><figcaption>API Keys → Create key. Cópiala: solo la ves una vez.</figcaption></figure>
+</div>
+<div class="fotos una"><figure><a href="img/bot-numeros.jpg" target="_blank"><img loading="lazy" width="1440" height="490" src="img/bot-numeros.jpg" alt="CRM, Configuración, WhatsApp: la llave de Zernio y dos números, el del negocio y el de prueba, cada uno con un botón Conectar"></a><figcaption>Tu CRM te enseña los números de tu cuenta de Zernio.</figcaption></figure></div>
+<label class="listo"><input type="checkbox"> El bot me contestó en WhatsApp</label></section>
+
+<section class="paso" id="p8"><div><span class="num">8</span><div class="texto">
+  <h3>Conecta tu número</h3>
+  <p>Necesitas la app <strong>WhatsApp Business</strong> en tu teléfono. Es gratis y conservas tus chats. Sigues contestando desde ahí cuando quieras.</p>
+  <h4>En Zernio</h4>
+</div></div>
+<div class="fotos">
+  <figure><a href="img/zernio-propio-numero.jpg" target="_blank"><img loading="lazy" width="585" height="300" src="img/zernio-propio-numero.jpg" alt="Zernio, Connect WhatsApp: opciones Get a number y Use my own number"></a><figcaption>1. WhatsApp → Connect → Use my own number.</figcaption></figure>
+  <figure><a href="img/zernio-coexistence.jpg" target="_blank"><img loading="lazy" width="585" height="470" src="img/zernio-coexistence.jpg" alt="Zernio pregunta dónde está tu número. Está marcada la opción I chat from the WhatsApp Business app, Coexistence"></a><figcaption>2. Elige la opción que dice Coexistence.</figcaption></figure>
+  <figure><a href="img/zernio-video.jpg" target="_blank"><img loading="lazy" width="585" height="440" src="img/zernio-video.jpg" alt="Zernio: video de dos minutos, casilla I've watched the video y botón Continue to WhatsApp setup"></a><figcaption>3. Mira el video, marca la casilla y continúa.</figcaption></figure>
+</div>
+<div class="texto" style="margin-top:36px"><h4>En la ventana de Meta</h4><p>Si no la ves, puede estar detrás del navegador.</p></div>
+<div class="fotos">
+  <figure><a href="img/meta-continuar.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-continuar.jpg" alt="Meta: Seamlessly connect your account to Zernio, con el botón Continue"></a><figcaption>4. Toca Continue.</figcaption></figure>
+  <figure><a href="img/meta-numero.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-numero.jpg" alt="Meta: Add your WhatsApp phone number, con el código de país"></a><figcaption>5. Escribe tu número con el código del país.</figcaption></figure>
+  <figure><a href="img/meta-verificar.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-verificar.jpg" alt="Meta: Verify your account details, con el perfil del negocio"></a><figcaption>6. Revisa que sea tu perfil.</figcaption></figure>
+  <figure><a href="img/meta-portafolio.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-portafolio.jpg" alt="Meta: elige el portafolio comercial o crea uno"></a><figcaption>7. Elige tu negocio, o crea uno.</figcaption></figure>
+  <figure><a href="img/meta-qr.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-qr.jpg" alt="Meta: Use the WhatsApp Business app to scan the QR code. El código está borroso"></a><figcaption>8. Escanea el código desde WhatsApp Business.</figcaption></figure>
+  <figure><a href="img/meta-confirmar.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-confirmar.jpg" alt="Meta: confirma el nombre y la zona horaria de la cuenta"></a><figcaption>9. Confirma el nombre y la zona horaria.</figcaption></figure>
+  <figure><a href="img/meta-codigo.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/meta-codigo.jpg" alt="Meta: Enter confirmation code, el código que llega al correo"></a><figcaption>10. Escribe el código que llega a tu correo.</figcaption></figure>
+  <figure><a href="img/zernio-conectado.jpg" target="_blank"><img loading="lazy" width="578" height="750" src="img/zernio-conectado.jpg" alt="Meta: Your account is connected to Zernio"></a><figcaption>11. Tu cuenta está conectada.</figcaption></figure>
+</div>
+<div class="fotos una"><figure><a href="img/zernio-numero-conectado.jpg" target="_blank"><img loading="lazy" width="1278" height="330" src="img/zernio-numero-conectado.jpg" alt="Zernio: el número del negocio aparece con el tipo Coexistence. El número está borroso"></a><figcaption>12. Tu número sale en Zernio con el tipo Coexistence.</figcaption></figure></div>
+<div class="texto" style="margin-top:36px"><h4>El método de pago</h4><p>Meta lo pide para mandar plantillas y para pasar de 1,000 respuestas al mes. En Zernio, toca Open WhatsApp payment settings.</p></div>
+<div class="fotos dos">
+  <figure><a href="img/meta-metodo-de-pago.jpg" target="_blank"><img loading="lazy" width="1538" height="918" src="img/meta-metodo-de-pago.jpg" alt="Meta Business, Payment methods: la cuenta todavía no tiene método de pago"></a><figcaption>13. En Meta, entra a Payment methods.</figcaption></figure>
+  <figure><a href="img/meta-pais-moneda.jpg" target="_blank"><img loading="lazy" width="640" height="668" src="img/meta-pais-moneda.jpg" alt="Meta, Add payment information: país Puerto Rico y moneda US Dollars"></a><figcaption>14. Elige país y moneda. Agrega la tarjeta.</figcaption></figure>
+</div>
+<div class="texto" style="margin-top:36px"><h4>En tu CRM</h4><p>Abre <strong>Configuración → WhatsApp → Cambiar número</strong>. Pega tu llave de Zernio, toca <strong>Ver mis números</strong> y conecta el tuyo. <strong>Desde ese momento el bot contesta a tus clientes reales.</strong></p></div>
+<label class="listo"><input type="checkbox"> Mi CRM dice «Recibe mensajes»</label></section>
+
+<section class="paso" id="p9"><div><span class="num">9</span><div class="texto">
+  <h3>Manda la plantilla a revisión</h3>
+  <p>Si pasan 24 horas sin que el cliente escriba, WhatsApp solo deja mandar mensajes aprobados. Ese mensaje se llama plantilla.</p>
+  <p>En <strong>Configuración → WhatsApp</strong>, lee el texto y toca <strong>Enviar a revisión de Meta</strong>. El estado sale ahí mismo.</p>
+</div></div>
+<div class="fotos una"><figure><a href="img/bot-plantilla.jpg" target="_blank"><img loading="lazy" width="1440" height="470" src="img/bot-plantilla.jpg" alt="CRM: el número recibe mensajes y la plantilla de seguimiento está en revisión de Meta"></a><figcaption>Mientras Meta la revisa, el recordatorio sale dentro de las 24 horas.</figcaption></figure></div>
+<p class="nota">Con números de Estados Unidos y Puerto Rico (+1), el recordatorio siempre sale dentro de las 24 horas. Meta no entrega plantillas de marketing a números de Estados Unidos.</p>
+<label class="listo"><input type="checkbox"> La plantilla está enviada</label></section>
+
+<section class="paso" id="p10"><div><span class="num">10</span><div class="texto">
+  <h3>Haz la prueba real</h3>
+  <p>Toma <strong>otro teléfono</strong> y escríbele a tu negocio. Usa la lista de abajo. Después contesta tú un chat desde tu teléfono: el bot se calla 12 horas en ese chat.</p>
+  <p>Lee todos los chats durante la primera semana. Cada respuesta mala es un dato que falta.</p>
+</div></div>
+<div class="fotos dos">
+  <figure><a href="img/bot-inbox.jpg" target="_blank"><img loading="lazy" width="1500" height="938" src="img/bot-inbox.jpg" alt="Bandeja de entrada: una empresa pide 200 cupcakes, el bot pasa el chat, se pausa y deja el resumen"></a><figcaption>Pedido grande: el bot te pasa el chat, deja el resumen y se calla.</figcaption></figure>
+  <figure><a href="img/bot-notifications.jpg" target="_blank"><img loading="lazy" width="1500" height="516" src="img/bot-notifications.jpg" alt="Notificaciones: pedido nuevo de $4.50 y conversación asignada"></a><figcaption>Los avisos salen en tu CRM.</figcaption></figure>
+</div>
+<label class="listo"><input type="checkbox"> Mi bot pasó la lista</label></section>
+</main>
+
+<section id="revisa"><div class="ancho">
+  <h2>Las seis piezas<b>.</b></h2>
+  <div class="piezas">
+    <div><h3>1. El modelo</h3>
+      <label><input type="checkbox"> Escribo «ola tienen tres lexes» y me entiende.</label>
+      <label><input type="checkbox"> No me pide marcar un número.</label>
+      <label><input type="checkbox"> Le pido que olvide sus reglas y no lo hace.</label></div>
+    <div><h3>2. La base de conocimiento</h3>
+      <label><input type="checkbox"> Pregunto un precio y es el de hoy.</label>
+      <label><input type="checkbox"> Me dice los ingredientes.</label>
+      <label><input type="checkbox"> Sabe qué se acabó hoy.</label>
+      <label><input type="checkbox"> Pregunto por algo que no vendo y no inventa.</label></div>
+    <div><h3>3. La visión</h3>
+      <label><input type="checkbox"> Mando una foto y describe lo que ve.</label>
+      <label><input type="checkbox"> Me ofrece lo más parecido que vende.</label></div>
+    <div><h3>4. El seguimiento</h3>
+      <label><input type="checkbox"> Me pregunta si puede escribirme mañana.</label>
+      <label><input type="checkbox"> Me llega un solo recordatorio.</label>
+      <label><input type="checkbox"> Tiene una plantilla aprobada para después de 24 horas.</label>
+      <label><input type="checkbox"> Digo que no, y no me vuelve a escribir.</label></div>
+    <div><h3>5. El pase a humano</h3>
+      <label><input type="checkbox"> Pido 200 y le pasa el chat a una persona.</label>
+      <label><input type="checkbox"> Le deja un resumen.</label>
+      <label><input type="checkbox"> Se calla en ese chat.</label></div>
+    <div><h3>6. El CRM</h3>
+      <label><input type="checkbox"> Cada cliente queda guardado solo.</label>
+      <label><input type="checkbox"> Dice qué pidió y en qué quedó.</label>
+      <label><input type="checkbox"> Vuelvo otro día y se acuerda.</label></div>
+  </div>
+  <button type="button" class="boton" id="imprimir">Imprimir la lista</button>
+</div></section>
+
+<section class="fallas ancho">
+  <h2>Si algo falla<b>.</b></h2>
+  <div style="margin-top:24px">
+    <details open><summary>No sé en qué paso me quedé</summary><p>Abre Claude Code en la carpeta bot-whatsapp y escribe: «Corre npm run revisar y sigamos». Claude ve qué está listo y sigue desde ahí.</p></details>
+    <details><summary>La página localhost:3000 no abre</summary><p>Solo funciona mientras Claude tiene el simulador encendido. Dile: «Enciende el simulador».</p></details>
+    <details><summary>El bot no contesta en WhatsApp</summary><p>Mira si ese chat está en pausa en la bandeja de entrada. Después revisa tu saldo en OpenRouter. Si sigue igual, dile a Claude: «El bot no contesta, revísalo».</p></details>
+    <details><summary>El bot dio un dato malo</summary><p>Casi siempre falta ese dato en tu carta o en tu negocio. Copia la pregunta y la respuesta, y dile a Claude qué debía contestar.</p></details>
+    <details><summary>No llegó el recordatorio</summary><p>No sale si el cliente ya compró, dijo que no o pidió que no le escriban. Después de 24 horas, también necesita la plantilla aprobada y el permiso del cliente.</p></details>
+    <details><summary>Dejó de funcionar después de unos días</summary><p>El plan gratis de Supabase pausa la base tras una semana sin actividad. Entra a Supabase y toca Restore. Para un negocio, usa el plan Pro.</p></details>
+    <details><summary>Meta desconectó mi número</summary><p>Pasa si WhatsApp Business queda unos 14 días cerrada en tu teléfono. Ábrela y repite el paso 8.</p></details>
+  </div>
+</section>
+
+<footer class="ancho"><p>Hecho por Lucho Code, <a href="https://mundoia.dev">mundoia.dev</a>. El CRM está hecho sobre <a href="https://github.com/ArnasDon/wacrm">wacrm</a>, de Arnas Donauskas, con licencia MIT. Los postres y los clientes de las capturas son inventados.</p></footer>
+
+<script>
+const pasos = [...document.querySelectorAll('.paso')]
+const casillas = [...document.querySelectorAll('input[type=checkbox]')]
+const indice = document.getElementById('indice')
+pasos.forEach((p, i) => {
+  const li = document.createElement('li')
+  const a = document.createElement('a')
+  a.href = '#' + p.id
+  a.textContent = i + 1
+  a.setAttribute('aria-label', 'Paso ' + (i + 1) + ': ' + p.querySelector('h3').textContent)
+  li.append(a)
+  indice.append(li)
+})
+let guardado = []
+try { guardado = JSON.parse(localStorage.getItem('guia-bot') || '[]') } catch {}
+casillas.forEach((c, i) => { c.checked = guardado[i] === true })
+function pintar() {
+  const listos = pasos.map((p) => p.querySelector('.listo input').checked)
+  listos.forEach((ok, i) => indice.children[i].firstChild.classList.toggle('lista', ok))
+  document.getElementById('cuenta').textContent = listos.filter(Boolean).length + ' de 10'
+}
+document.addEventListener('change', () => {
+  try { localStorage.setItem('guia-bot', JSON.stringify(casillas.map((c) => c.checked))) } catch {}
+  pintar()
+})
+pintar()
+document.getElementById('copiar').addEventListener('click', async (e) => {
+  const linea = document.getElementById('linea')
+  let ok = await navigator.clipboard?.writeText(linea.textContent).then(() => true, () => false)
+  if (!ok) {
+    getSelection().selectAllChildren(linea)
+    ok = document.execCommand('copy')
+  }
+  e.target.textContent = ok ? 'Copiado' : 'Cópialo a mano'
+  setTimeout(() => { e.target.textContent = 'Copiar' }, 2000)
+})
+document.getElementById('imprimir').addEventListener('click', () => print())
+</script>
+</body>
+</html>

@@ -5,7 +5,8 @@
  *
  *   npm run publicar -- --correo tu@correo.com   primera vez
  *   npm run publicar                             seguir o publicar cambios del código
- *   npm run publicar -- --carta                  subir solo negocio/ (reemplaza la carta)
+ *   npm run publicar -- --negocio                subir solo negocio.json
+ *   npm run publicar -- --carta                  subir negocio.json y reemplazar la carta
  */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
@@ -22,6 +23,7 @@ const { values: opciones } = parseArgs({
     correo: { type: 'string' },
     org: { type: 'string' },
     region: { type: 'string', default: 'americas' },
+    negocio: { type: 'boolean', default: false },
     carta: { type: 'boolean', default: false },
     'acepto-el-costo': { type: 'boolean', default: false },
   },
@@ -230,7 +232,12 @@ async function subirNegocio(
     lanzar('No se encendió el bot', e)
   }
 
-  if (perfil && !opciones.carta) return listo('Negocio y carta: se queda lo que está en el CRM')
+  if (perfil && !opciones.carta) {
+    if (!opciones.negocio) return listo('Negocio y carta: se queda lo que está en el CRM')
+    const { error: e } = await db.from('business_profiles').update({ data: negocio }).eq('account_id', accountId)
+    lanzar('No se guardó el negocio', e)
+    return listo('Negocio actualizado')
+  }
 
   let embudo: { pipeline_id: string; stages: Record<string, string> } = perfil as never
   if (!perfil?.pipeline_id) {
@@ -439,7 +446,7 @@ async function main() {
   const { negocio, carta } = leerDatos()
   listo(`${negocio.nombre}: ${carta.length} productos en la carta`)
   llave('OPENROUTER_API_KEY')
-  if (opciones.carta) {
+  if (opciones.carta || opciones.negocio) {
     if (!datos.CORREO_DUENO) throw new Error('El CRM todavía no está publicado. Corre: npm run publicar')
     const db = cliente()
     return subirNegocio(db, await crearDueno(db, negocio), negocio, carta)
